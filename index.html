@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#171717">
-    <title>CRAVORA | Seller Panel</title>
+    <title>CRAVORA | Partnership Panel</title>
     <link rel="stylesheet" href="./style.css">
 </head>
 
@@ -22,7 +22,7 @@
             <p>Every Craving, Delivered</p>
         </div>
 
-        <div class="sidebar-title">SELLER PANEL</div>
+        <div class="sidebar-title">PARTNERSHIP PANEL</div>
 
         <nav class="nav-menu">
 
@@ -61,10 +61,15 @@
                 <span>Settings</span>
             </a>
 
+            <a href="./index.html#leadership" class="nav-link" data-page="leadership">
+                <span class="nav-icon">★</span>
+                <span>Our Leadership</span>
+            </a>
+
         </nav>
 
         <div class="sidebar-footer">
-            CRAVORA Seller Platform
+            CRAVORA Partnership Platform
             <span>Every Craving, Delivered</span>
         </div>
 
@@ -91,7 +96,7 @@
                 </button>
 
                 <button type="button" class="profile-button" id="profileButton">
-                    👤 Seller Profile
+                    👤 Partner Profile
                 </button>
 
             </div>
@@ -103,7 +108,7 @@
         <section class="page-section active" id="dashboard">
 
             <div class="welcome-banner">
-                <h2>Welcome to CRAVORA Seller Panel!</h2>
+                <h2>Welcome to CRAVORA Partnership Panel!</h2>
                 <p>Manage your restaurant, orders and business from one place.</p>
             </div>
 
@@ -272,15 +277,32 @@
         </section>
 
 
-        <!-- SELLER PROFILE -->
+        <!-- OUR LEADERSHIP -->
+        <section class="page-section" id="leadership">
+
+            <h2 class="section-heading">Our Leadership</h2>
+
+            <div class="content-card">
+                <div class="profile-avatar">TR</div>
+
+                <h3>T. JASWANTH REDDY</h3>
+                <p class="profile-note">FOUNDER, CRAVORA</p>
+
+                <p>Building the vision of CRAVORA — Every Craving, Delivered.</p>
+            </div>
+
+        </section>
+
+
+        <!-- PARTNER PROFILE -->
         <section class="page-section" id="profile">
 
-            <h2 class="section-heading">Seller Profile</h2>
+            <h2 class="section-heading">Partner Profile</h2>
 
             <div class="content-card">
                 <div class="profile-avatar">👤</div>
 
-                <h3>Seller Account</h3>
+                <h3>Partner Account</h3>
 
                 <p>
                     Manage your seller account and restaurant
@@ -334,7 +356,8 @@ document.addEventListener("DOMContentLoaded", function () {
             earnings: "Earnings",
             reviews: "Reviews",
             settings: "Settings",
-            profile: "Seller Profile"
+            profile: "Partner Profile",
+            leadership: "Our Leadership"
         };
 
         pageTitle.textContent = titles[page] || "Dashboard";
@@ -378,7 +401,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    // SELLER PROFILE
+    // PARTNER PROFILE
     document.getElementById("profileButton").addEventListener("click", function () {
 
         showPage("profile");
