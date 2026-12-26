@@ -1,461 +1,371 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#171717">
-    <title>CRAVORA | Partnership Panel</title>
-    <link rel="stylesheet" href="./style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#087f5b">
+  <meta name="description" content="CRAVORA Partner Portal — manage your restaurant, menu and orders.">
+  <title>CRAVORA | Partner Portal</title>
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="apple-touch-icon" href="./favicon.png">
+  <style>
+    :root {
+      --green: #087f5b;
+      --green-dark: #056448;
+      --green-soft: #e9f5f0;
+      --ink: #17211d;
+      --muted: #718078;
+      --line: #e7ece9;
+      --surface: #ffffff;
+      --canvas: #f5f8f6;
+      --shadow: 0 12px 34px rgba(22, 54, 39, .07);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--canvas); color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, a { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .app-shell { min-height: 100vh; }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 30; width: 258px;
+      background: #fff; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; padding: 25px 17px 18px;
+      transition: transform .25s ease;
+    }
+    .brand { padding: 4px 13px 27px; border-bottom: 1px solid var(--line); }
+    .brand-name { font-size: 25px; letter-spacing: -1.4px; font-weight: 900; line-height: 1; }
+    .brand-name .crav { color: var(--green); }
+    .brand-name .ora { color: #101512; }
+    .brand-tagline { color: var(--muted); font-size: 10px; letter-spacing: .7px; margin: 8px 0 0; }
+    .portal-label { margin: 26px 13px 11px; color: #9aa69f; font-size: 10px; font-weight: 800; letter-spacing: 1.4px; }
+    .nav { display: grid; gap: 5px; }
+    .nav-link {
+      display: flex; align-items: center; gap: 12px; padding: 11px 13px;
+      border-radius: 11px; color: #68766e; font-size: 13px; font-weight: 650;
+      transition: .18s ease;
+    }
+    .nav-link:hover { background: #f5f8f6; color: var(--green); }
+    .nav-link.active { background: var(--green-soft); color: var(--green-dark); }
+    .nav-icon { width: 20px; text-align: center; font-size: 16px; }
+    .sidebar-bottom { margin-top: auto; padding: 15px 13px 4px; border-top: 1px solid var(--line); }
+    .help-card { background: #f5f8f6; border-radius: 13px; padding: 13px; }
+    .help-card strong { display: block; font-size: 12px; margin-bottom: 5px; }
+    .help-card span { display: block; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .sidebar-footnote { color: #a1aaa5; font-size: 10px; padding: 15px 4px 0; }
+    .main { margin-left: 258px; min-height: 100vh; }
+    .topbar {
+      height: 78px; position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.92);
+      backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 38px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .eyebrow { color: #94a098; text-transform: uppercase; letter-spacing: 1.3px; font-size: 9px; font-weight: 800; }
+    .topbar h1 { margin: 3px 0 0; font-size: 20px; letter-spacing: -.55px; }
+    .top-actions { display: flex; align-items: center; gap: 11px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 30px; padding: 9px 12px; font-size: 11px; font-weight: 700; color: #536158; background: #fff; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #18a66c; box-shadow: 0 0 0 3px #e3f5eb; }
+    .dot.offline { background: #a0aaa4; box-shadow: 0 0 0 3px #eef1ef; }
+    .btn { border: 0; border-radius: 10px; padding: 10px 14px; font-size: 11px; font-weight: 750; transition: .18s ease; }
+    .btn-primary { background: var(--green); color: #fff; box-shadow: 0 5px 13px rgba(8,127,91,.16); }
+    .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .btn-light { background: #f1f5f2; color: #3e5147; }
+    .btn-light:hover { background: #e8efeb; }
+    .profile-btn { display: flex; align-items: center; gap: 8px; background: transparent; color: #34443b; border: 1px solid var(--line); }
+    .avatar { width: 27px; height: 27px; border-radius: 9px; display: grid; place-items: center; background: var(--green-soft); color: var(--green); font-weight: 850; }
+    .mobile-menu { display: none; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 10px; }
+    .content { max-width: 1420px; margin: 0 auto; padding: 32px 38px 48px; }
+    .page { display: none; animation: rise .22s ease; }
+    .page.active { display: block; }
+    @keyframes rise { from { opacity: .4; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .welcome {
+      position: relative; overflow: hidden; border-radius: 22px; padding: 29px 32px;
+      color: #fff; background: linear-gradient(115deg, #075b43 0%, #087f5b 58%, #15966d 100%);
+      box-shadow: 0 15px 35px rgba(8,127,91,.15);
+    }
+    .welcome:after { content: ""; position: absolute; width: 260px; height: 260px; right: 8%; top: -155px; border: 1px solid rgba(255,255,255,.18); border-radius: 50%; box-shadow: 0 0 0 30px rgba(255,255,255,.035), 0 0 0 65px rgba(255,255,255,.025); }
+    .welcome-tag { display: inline-flex; border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.1); padding: 6px 9px; border-radius: 30px; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+    .welcome h2 { margin: 15px 0 7px; font-size: clamp(22px, 3vw, 29px); letter-spacing: -.8px; }
+    .welcome p { margin: 0; max-width: 550px; color: rgba(255,255,255,.8); font-size: 13px; line-height: 1.65; }
+    .welcome .welcome-actions { margin-top: 19px; display: flex; gap: 9px; flex-wrap: wrap; }
+    .welcome .btn-white { background: #fff; color: var(--green-dark); }
+    .welcome .btn-outline { border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #fff; }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 15px; margin: 29px 0 14px; }
+    .section-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.35px; }
+    .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+    .stat-card, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .stat-card { padding: 18px; min-height: 132px; }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; }
+    .stat-label { color: var(--muted); font-size: 11px; font-weight: 650; }
+    .stat-icon { width: 34px; height: 34px; display: grid; place-items: center; background: var(--green-soft); border-radius: 11px; color: var(--green); font-size: 16px; }
+    .stat-value { margin: 17px 0 3px; font-size: 25px; letter-spacing: -.8px; font-weight: 850; }
+    .stat-note { color: #9aa59e; font-size: 10px; }
+    .two-col { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(260px,.9fr); gap: 16px; margin-top: 17px; }
+    .panel { padding: 20px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .panel-head h3 { margin: 0; font-size: 14px; letter-spacing: -.2px; }
+    .panel-head span { color: #9aa59e; font-size: 10px; }
+    .empty { min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; border: 1px dashed #dce6e0; border-radius: 13px; background: #fbfdfb; }
+    .empty-icon { width: 43px; height: 43px; border-radius: 14px; display: grid; place-items: center; background: var(--green-soft); font-size: 19px; margin-bottom: 10px; }
+    .empty strong { font-size: 12px; }
+    .empty p { color: var(--muted); font-size: 10px; line-height: 1.5; max-width: 240px; margin: 6px 0 0; }
+    .quick-list { display: grid; gap: 9px; }
+    .quick-link { display: flex; align-items: center; gap: 11px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; transition: .18s ease; }
+    .quick-link:hover { border-color: #b9d9ca; background: #fbfefc; transform: translateY(-1px); }
+    .quick-symbol { width: 33px; height: 33px; border-radius: 10px; background: var(--green-soft); color: var(--green); display: grid; place-items: center; font-weight: 800; }
+    .quick-copy { flex: 1; }
+    .quick-copy strong { display: block; font-size: 11px; }
+    .quick-copy small { display: block; color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .arrow { color: #9aa59e; font-size: 16px; }
+    .page-intro { margin-bottom: 20px; }
+    .page-intro h2 { font-size: 22px; margin: 0 0 7px; letter-spacing: -.6px; }
+    .page-intro p { color: var(--muted); font-size: 12px; margin: 0; line-height: 1.6; }
+    .placeholder-panel { padding: 28px; }
+    .placeholder-panel h3 { margin: 0 0 8px; font-size: 15px; }
+    .placeholder-panel p { color: var(--muted); font-size: 12px; line-height: 1.7; margin: 0; }
+    .notice { margin-top: 17px; background: #f4f8f5; border: 1px solid #e4eee8; border-radius: 12px; padding: 13px 15px; color: #64736a; font-size: 11px; line-height: 1.6; }
+    .profile-card { display: flex; align-items: center; gap: 17px; }
+    .profile-large { width: 58px; height: 58px; border-radius: 17px; display: grid; place-items: center; background: var(--green-soft); color: var(--green); font-size: 20px; font-weight: 850; }
+    .profile-card h3 { margin: 0 0 5px; font-size: 15px; }
+    .profile-card .role { color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+    .profile-card p { color: var(--muted); font-size: 11px; margin: 7px 0 0; }
+    .footer { border-top: 1px solid var(--line); margin-top: 38px; padding-top: 17px; display: flex; justify-content: space-between; gap: 12px; color: #9aa59e; font-size: 10px; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 50; background: #17211d; color: #fff; padding: 12px 16px; border-radius: 11px; box-shadow: var(--shadow); font-size: 12px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: none; }
+    @media (max-width: 1050px) {
+      .sidebar { width: 230px; } .main { margin-left: 230px; }
+      .content { padding-left: 25px; padding-right: 25px; } .topbar { padding: 0 25px; }
+      .stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width: 760px) {
+      .sidebar { transform: translateX(-100%); box-shadow: 15px 0 40px rgba(0,0,0,.08); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .topbar { height: 68px; padding: 0 16px; }
+      .mobile-menu { display: inline-flex; }
+      .topbar h1 { font-size: 17px; }
+      .eyebrow { font-size: 8px; }
+      .status-pill { display: none; }
+      .profile-btn { padding: 7px 9px; }
+      .profile-btn .profile-text { display: none; }
+      .content { padding: 22px 16px 35px; }
+      .welcome { padding: 24px 21px; }
+      .two-col { grid-template-columns: 1fr; }
+      .footer { flex-direction: column; }
+    }
+    @media (max-width: 430px) {
+      .stats { gap: 9px; }
+      .stat-card { padding: 14px; min-height: 120px; }
+      .stat-value { font-size: 22px; }
+      .top-actions { gap: 7px; }
+      .btn { padding: 9px 10px; }
+    }
+  </style>
 </head>
-
 <body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="./index.html" aria-label="CRAVORA Partner Portal home">
+      <div class="brand-name"><span class="crav">CRAV</span><span class="ora">ORA</span></div>
+      <p class="brand-tagline">EVERY CRAVING, DELIVERED</p>
+    </a>
+    <div class="portal-label">PARTNER WORKSPACE</div>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#dashboard" data-page="dashboard"><span class="nav-icon">▦</span>Dashboard</a>
+      <a class="nav-link" href="#orders" data-page="orders"><span class="nav-icon">▤</span>Orders</a>
+      <a class="nav-link" href="./menu.html"><span class="nav-icon">☷</span>Menu management</a>
+      <a class="nav-link" href="#earnings" data-page="earnings"><span class="nav-icon">₹</span>Earnings & payments</a>
+      <a class="nav-link" href="#reviews" data-page="reviews"><span class="nav-icon">☆</span>Customer reviews</a>
+      <a class="nav-link" href="./register.html"><span class="nav-icon">＋</span>Restaurant registration</a>
+      <a class="nav-link" href="#settings" data-page="settings"><span class="nav-icon">⚙</span>Store settings</a>
+      <a class="nav-link" href="#leadership" data-page="leadership"><span class="nav-icon">✦</span>Our leadership</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="help-card"><strong>Need partner support?</strong><span>For onboarding or account assistance, contact the CRAVORA partner team.</span></div>
+      <div class="sidebar-footnote">© <span id="year"></span> CRAVORA. All rights reserved.</div>
+    </div>
+  </aside>
 
-<div class="dashboard">
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu" id="menuToggle" aria-label="Open navigation">☰</button>
+        <div><div class="eyebrow">CRAVORA PARTNER PORTAL</div><h1 id="pageTitle">Dashboard overview</h1></div>
+      </div>
+      <div class="top-actions">
+        <div class="status-pill"><span class="dot" id="statusDot"></span><span id="storeStatus">Store online</span></div>
+        <button class="btn btn-light" id="toggleStore" type="button">Go offline</button>
+        <button class="btn profile-btn" id="profileButton" type="button"><span class="avatar">P</span><span class="profile-text">Partner profile</span></button>
+      </div>
+    </header>
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="brand-card">
-            <div class="brand-logo">
-                <span class="brand-green">CRAV</span><span class="brand-black">ORA</span>
-            </div>
-            <p>Every Craving, Delivered</p>
+    <div class="content">
+      <section class="page active" id="dashboard">
+        <div class="welcome">
+          <span class="welcome-tag">PARTNER DASHBOARD</span>
+          <h2>Good business starts here.</h2>
+          <p>Welcome to your CRAVORA workspace. Keep your restaurant information up to date, manage your menu and stay ready for customer orders.</p>
+          <div class="welcome-actions">
+            <a class="btn btn-white" href="./menu.html">Manage your menu&nbsp; →</a>
+            <a class="btn btn-outline" href="./register.html">Restaurant registration</a>
+          </div>
         </div>
 
-        <div class="sidebar-title">PARTNERSHIP PANEL</div>
-
-        <nav class="nav-menu">
-
-            <a href="./index.html" class="nav-link active" data-page="dashboard">
-                <span class="nav-icon">▦</span>
-                <span>Dashboard</span>
-            </a>
-
-            <a href="./index.html#orders" class="nav-link" data-page="orders">
-                <span class="nav-icon">🛍</span>
-                <span>Orders</span>
-            </a>
-
-            <a href="./menu.html" class="nav-link">
-                <span class="nav-icon">🍔</span>
-                <span>My Menu</span>
-            </a>
-
-            <a href="./index.html#earnings" class="nav-link" data-page="earnings">
-                <span class="nav-icon">₹</span>
-                <span>Earnings</span>
-            </a>
-
-            <a href="./index.html#reviews" class="nav-link" data-page="reviews">
-                <span class="nav-icon">⭐</span>
-                <span>Reviews</span>
-            </a>
-
-            <a href="./register.html" class="nav-link">
-                <span class="nav-icon">🏪</span>
-                <span>Restaurant Registration</span>
-            </a>
-
-            <a href="./index.html#settings" class="nav-link" data-page="settings">
-                <span class="nav-icon">⚙</span>
-                <span>Settings</span>
-            </a>
-
-            <a href="./index.html#leadership" class="nav-link" data-page="leadership">
-                <span class="nav-icon">★</span>
-                <span>Our Leadership</span>
-            </a>
-
-        </nav>
-
-        <div class="sidebar-footer">
-            CRAVORA Partnership Platform
-            <span>Every Craving, Delivered</span>
+        <div class="section-heading"><div><h2>Your business at a glance</h2><p>Live figures will appear here when your partner account is connected.</p></div></div>
+        <div class="stats">
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Total orders</span><span class="stat-icon">▤</span></div><div class="stat-value">—</div><div class="stat-note">Awaiting order-system connection</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Total earnings</span><span class="stat-icon">₹</span></div><div class="stat-value">—</div><div class="stat-note">Awaiting payment data</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Menu items</span><span class="stat-icon">☷</span></div><div class="stat-value">—</div><div class="stat-note">Connect your restaurant menu</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Customer rating</span><span class="stat-icon">☆</span></div><div class="stat-value">—</div><div class="stat-note">Ratings appear after customer reviews</div></article>
         </div>
 
-    </aside>
-
-
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
-
-        <!-- TOPBAR -->
-        <header class="topbar">
-
-            <h1 id="pageTitle">Dashboard</h1>
-
-            <div class="topbar-actions">
-
-                <div class="store-status">
-                    <span class="status-dot" id="statusDot"></span>
-                    <span id="storeStatus">Store Online</span>
-                </div>
-
-                <button type="button" class="status-button" id="toggleStore">
-                    Go Offline
-                </button>
-
-                <button type="button" class="profile-button" id="profileButton">
-                    👤 Partner Profile
-                </button>
-
+        <div class="two-col">
+          <section class="panel">
+            <div class="panel-head"><h3>Recent orders</h3><span>ORDER ACTIVITY</span></div>
+            <div class="empty"><div class="empty-icon">▤</div><strong>No orders to display yet</strong><p>When the CRAVORA ordering integration is connected, new and active orders will appear in this space.</p></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h3>Quick actions</h3><span>SHORTCUTS</span></div>
+            <div class="quick-list">
+              <a class="quick-link" href="./menu.html"><span class="quick-symbol">☷</span><span class="quick-copy"><strong>Manage menu</strong><small>Add or update your food items</small></span><span class="arrow">›</span></a>
+              <a class="quick-link" href="./register.html"><span class="quick-symbol">＋</span><span class="quick-copy"><strong>Register restaurant</strong><small>Submit your restaurant details</small></span><span class="arrow">›</span></a>
+              <a class="quick-link" href="#orders" data-page="orders"><span class="quick-symbol">▤</span><span class="quick-copy"><strong>View orders</strong><small>Open your order workspace</small></span><span class="arrow">›</span></a>
+              <a class="quick-link" href="#settings" data-page="settings"><span class="quick-symbol">⚙</span><span class="quick-copy"><strong>Store settings</strong><small>Manage store availability</small></span><span class="arrow">›</span></a>
             </div>
-
-        </header>
-
-
-        <!-- DASHBOARD -->
-        <section class="page-section active" id="dashboard">
-
-            <div class="welcome-banner">
-                <h2>Welcome to CRAVORA Partnership Panel!</h2>
-                <p>Manage your restaurant, orders and business from one place.</p>
-            </div>
-
-
-            <!-- STATISTICS -->
-            <div class="stats-grid">
-
-                <div class="stat-card">
-                    <div class="stat-icon">🛍</div>
-                    <p>Total Orders</p>
-                    <h2>0</h2>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon">₹</div>
-                    <p>Total Earnings</p>
-                    <h2>₹0</h2>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon">🍔</div>
-                    <p>Menu Items</p>
-                    <h2>0</h2>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon">⭐</div>
-                    <p>Customer Rating</p>
-                    <h2>--</h2>
-                </div>
-
-            </div>
-
-
-            <!-- DASHBOARD CONTENT -->
-            <div class="content-grid">
-
-                <div class="content-card">
-                    <h3>Recent Orders</h3>
-
-                    <div class="empty-state">
-                        <div class="empty-icon">🛍</div>
-                        <p>No orders yet.</p>
-                        <p>New customer orders will appear here.</p>
-                    </div>
-                </div>
-
-
-                <div class="content-card">
-                    <h3>Quick Actions</h3>
-
-                    <div class="quick-actions">
-
-                        <a href="./menu.html" class="action-button">
-                            ＋ Manage Menu
-                        </a>
-
-                        <a href="./register.html" class="action-button">
-                            ＋ Register Restaurant
-                        </a>
-
-                        <button type="button" class="action-button" data-page="orders">
-                            View Orders →
-                        </button>
-
-                        <button type="button" class="action-button" data-page="settings">
-                            Settings →
-                        </button>
-
-                    </div>
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- ORDERS -->
-        <section class="page-section" id="orders">
-
-            <h2 class="section-heading">Orders</h2>
-
-            <div class="content-card">
-                <h3>Manage Your Orders</h3>
-                <p>Your incoming and completed orders will appear here once the ordering system is connected.</p>
-            </div>
-
-        </section>
-
-
-        <!-- EARNINGS -->
-        <section class="page-section" id="earnings">
-
-            <h2 class="section-heading">Earnings</h2>
-
-            <div class="stats-grid">
-
-                <div class="stat-card">
-                    <p>Total Earnings</p>
-                    <h2>₹0</h2>
-                </div>
-
-                <div class="stat-card">
-                    <p>Today's Earnings</p>
-                    <h2>₹0</h2>
-                </div>
-
-                <div class="stat-card">
-                    <p>Pending Payments</p>
-                    <h2>₹0</h2>
-                </div>
-
-                <div class="stat-card">
-                    <p>Completed Payments</p>
-                    <h2>₹0</h2>
-                </div>
-
-            </div>
-
-            <div class="content-card">
-                <h3>Payment History</h3>
-
-                <div class="empty-state">
-                    No payment records available yet.
-                </div>
-            </div>
-
-        </section>
-
-
-        <!-- REVIEWS: ONLY ONE SECTION -->
-        <section class="page-section" id="reviews">
-
-            <h2 class="section-heading">Reviews</h2>
-
-            <div class="content-card">
-                <h3>Customer Reviews</h3>
-
-                <p>
-                    Customer ratings and feedback will appear here
-                    once the review system is connected.
-                </p>
-            </div>
-
-        </section>
-
-
-        <!-- SETTINGS -->
-        <section class="page-section" id="settings">
-
-            <h2 class="section-heading">Settings</h2>
-
-            <div class="content-card">
-                <h3>Store Settings</h3>
-
-                <p>
-                    Manage your store availability using the
-                    Online / Offline button.
-                </p>
-
-                <button type="button" class="green-button" id="settingsToggle">
-                    Change Store Status
-                </button>
-            </div>
-
-        </section>
-
-
-        <!-- OUR LEADERSHIP -->
-        <section class="page-section" id="leadership">
-
-            <h2 class="section-heading">Our Leadership</h2>
-
-            <div class="content-card">
-                <div class="profile-avatar">TR</div>
-
-                <h3>T. JASWANTH REDDY</h3>
-                <p class="profile-note">FOUNDER, CRAVORA</p>
-
-                <p>Building the vision of CRAVORA — Every Craving, Delivered.</p>
-            </div>
-
-        </section>
-
-
-        <!-- PARTNER PROFILE -->
-        <section class="page-section" id="profile">
-
-            <h2 class="section-heading">Partner Profile</h2>
-
-            <div class="content-card">
-                <div class="profile-avatar">👤</div>
-
-                <h3>Partner Account</h3>
-
-                <p>
-                    Manage your seller account and restaurant
-                    information here.
-                </p>
-
-                <p class="profile-note">
-                    Account details will be available when
-                    seller registration is connected.
-                </p>
-            </div>
-
-        </section>
-
-    </main>
-
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="orders">
+        <div class="page-intro"><h2>Orders</h2><p>Review incoming orders and follow their progress from one workspace.</p></div>
+        <div class="panel placeholder-panel"><h3>Your order workspace</h3><p>Orders will be listed here when the CRAVORA customer ordering system and partner order API are connected. No order records are being displayed at this time.</p><div class="notice">Order acceptance, preparation updates and completion status are not active in this standalone page.</div></div>
+      </section>
+
+      <section class="page" id="earnings">
+        <div class="page-intro"><h2>Earnings & payments</h2><p>Keep track of settlements and payment activity.</p></div>
+        <div class="stats">
+          <article class="stat-card"><div class="stat-label">Total earnings</div><div class="stat-value">—</div><div class="stat-note">No payment data connected</div></article>
+          <article class="stat-card"><div class="stat-label">Today's earnings</div><div class="stat-value">—</div><div class="stat-note">No payment data connected</div></article>
+          <article class="stat-card"><div class="stat-label">Pending settlements</div><div class="stat-value">—</div><div class="stat-note">No settlement data connected</div></article>
+          <article class="stat-card"><div class="stat-label">Completed settlements</div><div class="stat-value">—</div><div class="stat-note">No settlement data connected</div></article>
+        </div>
+        <div class="panel placeholder-panel" style="margin-top:16px"><h3>Payment history</h3><p>Your settlement records will appear here after payment processing and partner account integration are configured.</p></div>
+      </section>
+
+      <section class="page" id="reviews">
+        <div class="page-intro"><h2>Customer reviews</h2><p>Understand customer feedback and service experience.</p></div>
+        <div class="panel placeholder-panel"><h3>Reviews & ratings</h3><p>Customer feedback, ratings and review responses will appear here once the CRAVORA review system is connected.</p></div>
+      </section>
+
+      <section class="page" id="settings">
+        <div class="page-intro"><h2>Store settings</h2><p>Control the availability indicator shown in this partner portal.</p></div>
+        <div class="panel placeholder-panel">
+          <h3>Store availability</h3><p>Use the control below to switch the local portal status between online and offline.</p>
+          <div style="margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="status-pill"><span class="dot" id="settingsDot"></span><span id="settingsStatus">Store online</span></span><button class="btn btn-primary" id="settingsToggle" type="button">Change store status</button></div>
+          <div class="notice">This status is saved in this browser only. It does not yet update availability on the live CRAVORA customer app because a backend connection is not configured in this page.</div>
+        </div>
+      </section>
+
+      <section class="page" id="leadership">
+        <div class="page-intro"><h2>Our leadership</h2><p>The people building the CRAVORA vision.</p></div>
+        <div class="panel placeholder-panel">
+          <div class="profile-card"><div class="profile-large">TR</div><div><h3>T. Jaswanth Reddy</h3><div class="role">Founder & CEO · CRAVORA</div><p>Building the vision of CRAVORA — Every Craving, Delivered.</p></div></div>
+        </div>
+      </section>
+
+      <section class="page" id="profile">
+        <div class="page-intro"><h2>Partner profile</h2><p>Manage your partner account and restaurant information.</p></div>
+        <div class="panel placeholder-panel"><h3>Partner account</h3><p>Your account details and registered restaurant information will be available here when partner registration and authentication are connected.</p><div class="notice">This page is a professional front-end layout. It does not create or authenticate partner accounts by itself.</div></div>
+      </section>
+
+      <footer class="footer"><span>© <span id="footerYear"></span> CRAVORA · Every Craving, Delivered</span><span>Partner Portal · Built for restaurant partners</span></footer>
+    </div>
+  </main>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-
-<!-- JAVASCRIPT -->
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const sections = document.querySelectorAll(".page-section");
-    const navLinks = document.querySelectorAll(".nav-link[data-page]");
-    const pageTitle = document.getElementById("pageTitle");
-
-    // PAGE NAVIGATION
-    function showPage(page) {
-
-        const target = document.getElementById(page);
-
-        if (!target) return;
-
-        sections.forEach(function (section) {
-            section.classList.remove("active");
-        });
-
-        target.classList.add("active");
-
-        navLinks.forEach(function (link) {
-            link.classList.toggle(
-                "active",
-                link.dataset.page === page
-            );
-        });
-
-        const titles = {
-            dashboard: "Dashboard",
-            orders: "Orders",
-            earnings: "Earnings",
-            reviews: "Reviews",
-            settings: "Settings",
-            profile: "Partner Profile",
-            leadership: "Our Leadership"
-        };
-
-        pageTitle.textContent = titles[page] || "Dashboard";
-
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
-
-        if (page !== "dashboard") {
-            history.replaceState(null, "", "#" + page);
-        } else {
-            history.replaceState(null, "", location.pathname);
-        }
+(() => {
+  const sidebar = document.getElementById('sidebar');
+  const pages = [...document.querySelectorAll('.page')];
+  const navLinks = [...document.querySelectorAll('.nav-link[data-page]')];
+  const pageTitle = document.getElementById('pageTitle');
+  const titles = {
+    dashboard: 'Dashboard overview', orders: 'Orders', earnings: 'Earnings & payments',
+    reviews: 'Customer reviews', settings: 'Store settings',
+    leadership: 'Our leadership', profile: 'Partner profile'
+  };
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  const notify = (message) => {
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+  };
+  function showPage(name, updateHash = true) {
+    const target = document.getElementById(name);
+    if (!target || !target.classList.contains('page')) return;
+    pages.forEach(page => page.classList.toggle('active', page === target));
+    navLinks.forEach(link => link.classList.toggle('active', link.dataset.page === name));
+    pageTitle.textContent = titles[name] || 'Dashboard overview';
+    if (updateHash) {
+      if (name === 'dashboard') history.replaceState(null, '', location.pathname + location.search);
+      else history.replaceState(null, '', '#' + name);
     }
-
-
-    // SIDEBAR NAVIGATION
-    navLinks.forEach(function (link) {
-
-        link.addEventListener("click", function (event) {
-
-            event.preventDefault();
-
-            showPage(link.dataset.page);
-
-        });
-
+    sidebar.classList.remove('open');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('[data-page]').forEach(el => {
+    el.addEventListener('click', event => {
+      const name = el.dataset.page;
+      if (!name) return;
+      event.preventDefault();
+      showPage(name);
     });
+  });
+  document.getElementById('profileButton').addEventListener('click', () => showPage('profile'));
+  document.getElementById('menuToggle').addEventListener('click', () => sidebar.classList.toggle('open'));
+  document.addEventListener('click', event => {
+    if (window.innerWidth <= 760 && sidebar.classList.contains('open') &&
+        !sidebar.contains(event.target) && !event.target.closest('#menuToggle')) sidebar.classList.remove('open');
+  });
 
-
-    // QUICK ACTION BUTTONS
-    document.querySelectorAll("button[data-page]").forEach(function (button) {
-
-        button.addEventListener("click", function () {
-
-            showPage(button.dataset.page);
-
-        });
-
-    });
-
-
-    // PARTNER PROFILE
-    document.getElementById("profileButton").addEventListener("click", function () {
-
-        showPage("profile");
-
-    });
-
-
-    // STORE STATUS
-    const toggleButton = document.getElementById("toggleStore");
-    const settingsToggle = document.getElementById("settingsToggle");
-    const statusText = document.getElementById("storeStatus");
-    const statusDot = document.getElementById("statusDot");
-
-    let isOnline = localStorage.getItem("cravoraStoreStatus") !== "offline";
-
-    function updateStoreStatus() {
-
-        statusText.textContent = isOnline ? "Store Online" : "Store Offline";
-
-        statusDot.classList.toggle("offline", !isOnline);
-
-        toggleButton.textContent = isOnline ? "Go Offline" : "Go Online";
-
-        localStorage.setItem(
-            "cravoraStoreStatus",
-            isOnline ? "online" : "offline"
-        );
-
-    }
-
-    function changeStoreStatus() {
-
-        isOnline = !isOnline;
-
-        updateStoreStatus();
-
-    }
-
-    toggleButton.addEventListener("click", changeStoreStatus);
-
-    settingsToggle.addEventListener("click", changeStoreStatus);
-
-
-    // OPEN SECTION FROM URL HASH
-    const initialPage = window.location.hash.replace("#", "");
-
-    if (initialPage && document.getElementById(initialPage)) {
-        showPage(initialPage);
-    }
-
-    updateStoreStatus();
-
-});
+  let isOnline = localStorage.getItem('cravoraStoreStatus') !== 'offline';
+  const statusDot = document.getElementById('statusDot');
+  const settingsDot = document.getElementById('settingsDot');
+  const statusText = document.getElementById('storeStatus');
+  const settingsText = document.getElementById('settingsStatus');
+  const toggleButton = document.getElementById('toggleStore');
+  function renderStatus() {
+    const label = isOnline ? 'Store online' : 'Store offline';
+    statusText.textContent = label;
+    settingsText.textContent = label;
+    statusDot.classList.toggle('offline', !isOnline);
+    settingsDot.classList.toggle('offline', !isOnline);
+    toggleButton.textContent = isOnline ? 'Go offline' : 'Go online';
+    localStorage.setItem('cravoraStoreStatus', isOnline ? 'online' : 'offline');
+  }
+  function toggleStatus() {
+    isOnline = !isOnline;
+    renderStatus();
+    notify(isOnline ? 'Portal status set to online.' : 'Portal status set to offline.');
+  }
+  toggleButton.addEventListener('click', toggleStatus);
+  document.getElementById('settingsToggle').addEventListener('click', toggleStatus);
+  const year = new Date().getFullYear();
+  document.getElementById('year').textContent = year;
+  document.getElementById('footerYear').textContent = year;
+  const initial = location.hash.slice(1);
+  if (initial) showPage(initial, false);
+  renderStatus();
+})();
 </script>
-
 </body>
 </html>
